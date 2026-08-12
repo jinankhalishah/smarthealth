@@ -218,6 +218,21 @@ class SupabaseService {
   }
 
   // ============================================================
+  // MENGHAPUS KONSULTASI
+  // ============================================================
+
+  static Future<void> hapusKonsultasi(int id) async {
+    try {
+      await client.from('konsultasi').delete().eq('id', id);
+
+      print('Konsultasi $id dihapus');
+    } catch (e) {
+      print('ERROR MENGHAPUS KONSULTASI: $e');
+      rethrow;
+    }
+  }
+
+  // ============================================================
   // MENGAMBIL DAFTAR PUSKESMAS
   // ============================================================
 

@@ -119,13 +119,15 @@ class HomeScreen extends StatelessWidget {
             // ====================================================
             // GRID 2 x 2
             // ====================================================
-            GridView.count(
-              crossAxisCount: 2,
-              crossAxisSpacing: 15,
-              mainAxisSpacing: 15,
+            GridView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.05,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 15,
+                mainAxisSpacing: 15,
+                mainAxisExtent: 160,
+              ),
               children: [
                 // ==================================================
                 // DOKTER
