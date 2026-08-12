@@ -10,13 +10,15 @@ class KonsultasiScreen extends StatefulWidget {
   State<KonsultasiScreen> createState() => _KonsultasiScreenState();
 }
 
-class _KonsultasiScreenState extends State<KonsultasiScreen> {
+class _KonsultasiScreenState extends State<KonsultasiScreen>
+    with SingleTickerProviderStateMixin {
   // ============================================================
   // CONTROLLER
   // ============================================================
 
-  final TextEditingController _keluhanController =
-      TextEditingController();
+  final TextEditingController _keluhanController = TextEditingController();
+
+  late final TabController _tabController;
 
   // ============================================================
   // DATA USER
@@ -45,11 +47,14 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
   void initState() {
     super.initState();
 
+    _tabController = TabController(length: 2, vsync: this);
+
     _loadData();
   }
 
   @override
   void dispose() {
+    _tabController.dispose();
     _keluhanController.dispose();
 
     super.dispose();
@@ -60,10 +65,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
   // ============================================================
 
   Future<void> _loadData() async {
-    await Future.wait([
-      _loadProfile(),
-      _loadDokter(),
-    ]);
+    await Future.wait([_loadProfile(), _loadDokter()]);
   }
 
   // ============================================================
@@ -88,9 +90,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
         _isLoadingProfile = false;
       });
 
-      _showMessage(
-        'Gagal mengambil data akun: $e',
-      );
+      _showMessage('Gagal mengambil data akun: $e');
     }
   }
 
@@ -115,9 +115,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
         _isLoadingDokter = false;
       });
 
-      _showMessage(
-        'Gagal mengambil data dokter: $e',
-      );
+      _showMessage('Gagal mengambil data dokter: $e');
     }
   }
 
@@ -133,16 +131,12 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     // ----------------------------------------------------------
 
     if (_nama.isEmpty) {
-      _showMessage(
-        'Nama akun tidak ditemukan',
-      );
+      _showMessage('Nama akun tidak ditemukan');
       return;
     }
 
     if (_noTelp.isEmpty) {
-      _showMessage(
-        'Nomor telepon akun tidak ditemukan',
-      );
+      _showMessage('Nomor telepon akun tidak ditemukan');
       return;
     }
 
@@ -151,9 +145,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     // ----------------------------------------------------------
 
     if (_dokterTerpilih == null) {
-      _showMessage(
-        'Silakan pilih dokter',
-      );
+      _showMessage('Silakan pilih dokter');
       return;
     }
 
@@ -162,9 +154,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
     // ----------------------------------------------------------
 
     if (keluhan.isEmpty) {
-      _showMessage(
-        'Keluhan harus diisi',
-      );
+      _showMessage('Keluhan harus diisi');
       return;
     }
 
@@ -193,16 +183,14 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
       });
 
       // --------------------------------------------------------
-      // PINDAH KE RIWAYAT
+      // PINDAH KE TAB RIWAYAT
       // --------------------------------------------------------
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) =>
-              const RiwayatKonsultasiScreen(),
-        ),
-      );
+      _keluhanController.clear();
+
+      if (mounted) {
+        _tabController.animateTo(1);
+      }
     } catch (e) {
       if (!mounted) return;
 
@@ -210,9 +198,7 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
         _isLoadingKirim = false;
       });
 
-      _showMessage(
-        'Gagal mengirim konsultasi: $e',
-      );
+      _showMessage('Gagal mengirim konsultasi: $e');
     }
   }
 
@@ -221,11 +207,9 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
   // ============================================================
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   // ============================================================
@@ -240,345 +224,269 @@ class _KonsultasiScreenState extends State<KonsultasiScreen> {
       // ========================================================
       // APP BAR
       // ========================================================
-
       appBar: AppBar(
-        title: const Text(
-          'Konsultasi',
-        ),
+        title: const Text('Konsultasi'),
         centerTitle: true,
         backgroundColor: Colors.white,
         elevation: 0,
+        bottom: TabBar(
+          controller: _tabController,
+          labelColor: Colors.blue,
+          indicatorColor: Colors.blue,
+          unselectedLabelColor: Colors.grey,
+          tabs: const [
+            Tab(icon: Icon(Icons.edit_note), text: 'Buat Konsultasi'),
+            Tab(icon: Icon(Icons.history), text: 'Riwayat Konsultasi'),
+          ],
+        ),
       ),
 
       // ========================================================
       // BODY
       // ========================================================
-
       body: _isLoadingProfile || _isLoadingDokter
-          ? const Center(
-              child: CircularProgressIndicator(),
-            )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
-                  // ==================================================
-                  // JUDUL
-                  // ==================================================
+          ? const Center(child: CircularProgressIndicator())
+          : TabBarView(
+              controller: _tabController,
+              children: [_buildForm(), const RiwayatKonsultasiBody()],
+            ),
+    );
+  }
 
-                  const Text(
-                    'Konsultasi Kesehatan',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+  // ============================================================
+  // FORM KONSULTASI
+  // ============================================================
+
+  Widget _buildForm() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ==================================================
+          // JUDUL
+          // ==================================================
+          const Text(
+            'Konsultasi Kesehatan',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: 8),
+
+          const Text(
+            'Sampaikan keluhan kesehatan Anda '
+            'kepada dokter.',
+            style: TextStyle(color: Colors.grey, fontSize: 14),
+          ),
+
+          const SizedBox(height: 25),
+
+          // ==================================================
+          // INFORMASI PASIEN
+          // ==================================================
+          const Text(
+            'Informasi Pasien',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: 10),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.grey.shade200),
+            ),
+            child: Column(
+              children: [
+                // ------------------------------------------
+                // NAMA
+                // ------------------------------------------
+                Row(
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: Colors.blue.shade50,
+                      child: const Icon(Icons.person, color: Colors.blue),
                     ),
-                  ),
 
-                  const SizedBox(height: 8),
+                    const SizedBox(width: 12),
 
-                  const Text(
-                    'Sampaikan keluhan kesehatan Anda '
-                    'kepada dokter.',
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
-                    ),
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  // ==================================================
-                  // INFORMASI PASIEN
-                  // ==================================================
-
-                  const Text(
-                    'Informasi Pasien',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius:
-                          BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.grey.shade200,
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        // ------------------------------------------
-                        // NAMA
-                        // ------------------------------------------
-
-                        Row(
-                          children: [
-                            CircleAvatar(
-                              backgroundColor:
-                                  Colors.blue.shade50,
-                              child: const Icon(
-                                Icons.person,
-                                color: Colors.blue,
-                              ),
-                            ),
-
-                            const SizedBox(width: 12),
-
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Nama Lengkap',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 3),
-
-                                  Text(
-                                    _nama,
-                                    style:
-                                        const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight:
-                                          FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 15),
-
-                        // ------------------------------------------
-                        // NOMOR TELEPON
-                        // ------------------------------------------
-
-                        Row(
-                          children: [
-                            CircleAvatar(
-                              backgroundColor:
-                                  Colors.green.shade50,
-                              child: const Icon(
-                                Icons.phone,
-                                color: Colors.green,
-                              ),
-                            ),
-
-                            const SizedBox(width: 12),
-
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Nomor Telepon',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-
-                                  const SizedBox(height: 3),
-
-                                  Text(
-                                    _noTelp,
-                                    style:
-                                        const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight:
-                                          FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  // ==================================================
-                  // PILIH DOKTER
-                  // ==================================================
-
-                  const Text(
-                    'Pilih Dokter',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  DropdownButtonFormField<int>(
-                    initialValue: _dokterTerpilih,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      hintText: 'Pilih dokter',
-                      prefixIcon: const Icon(
-                        Icons.medical_services,
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(12),
-                      ),
-                    ),
-                    items: _daftarDokter.map((dokter) {
-                      final id = dokter['id'] is int
-                          ? dokter['id'] as int
-                          : int.parse(
-                              dokter['id'].toString(),
-                            );
-
-                      return DropdownMenuItem<int>(
-                        value: id,
-                        child: Text(
-                          '${dokter['nama']} - '
-                          '${dokter['spesialisasi']}',
-                          overflow:
-                              TextOverflow.ellipsis,
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        _dokterTerpilih = value;
-                      });
-                    },
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  // ==================================================
-                  // KELUHAN
-                  // ==================================================
-
-                  const Text(
-                    'Keluhan',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  TextField(
-                    controller: _keluhanController,
-                    maxLines: 6,
-                    textInputAction:
-                        TextInputAction.newline,
-                    decoration: InputDecoration(
-                      hintText:
-                          'Tuliskan keluhan kesehatan Anda...',
-                      alignLabelWithHint: true,
-                      prefixIcon: const Padding(
-                        padding:
-                            EdgeInsets.only(bottom: 80),
-                        child: Icon(
-                          Icons.edit_note,
-                        ),
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius:
-                            BorderRadius.circular(12),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  // ==================================================
-                  // TOMBOL KIRIM
-                  // ==================================================
-
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton.icon(
-                      onPressed: _isLoadingKirim
-                          ? null
-                          : _kirimKonsultasi,
-                      icon: _isLoadingKirim
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child:
-                                  CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(
-                              Icons.send,
-                            ),
-                      label: Text(
-                        _isLoadingKirim
-                            ? 'Mengirim...'
-                            : 'Kirim Konsultasi',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  // ==================================================
-                  // TOMBOL RIWAYAT
-                  // ==================================================
-
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const RiwayatKonsultasiScreen(),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Nama Lengkap',
+                            style: TextStyle(fontSize: 12, color: Colors.grey),
                           ),
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.history,
-                      ),
-                      label: const Text(
-                        'Lihat Riwayat Konsultasi',
+
+                          const SizedBox(height: 3),
+
+                          Text(
+                            _nama,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+
+                const SizedBox(height: 15),
+
+                // ------------------------------------------
+                // NOMOR TELEPON
+                // ------------------------------------------
+                Row(
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: Colors.green.shade50,
+                      child: const Icon(Icons.phone, color: Colors.green),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Nomor Telepon',
+                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                          ),
+
+                          const SizedBox(height: 3),
+
+                          Text(
+                            _noTelp,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          // ==================================================
+          // PILIH DOKTER
+          // ==================================================
+          const Text(
+            'Pilih Dokter',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: 10),
+
+          DropdownButtonFormField<int>(
+            initialValue: _dokterTerpilih,
+            isExpanded: true,
+            decoration: InputDecoration(
+              hintText: 'Pilih dokter',
+              prefixIcon: const Icon(Icons.medical_services),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
+            items: _daftarDokter.map((dokter) {
+              final id = dokter['id'] is int
+                  ? dokter['id'] as int
+                  : int.parse(dokter['id'].toString());
+
+              return DropdownMenuItem<int>(
+                value: id,
+                child: Text(
+                  '${dokter['nama']} - '
+                  '${dokter['spesialisasi']}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }).toList(),
+            onChanged: (value) {
+              setState(() {
+                _dokterTerpilih = value;
+              });
+            },
+          ),
+
+          const SizedBox(height: 25),
+
+          // ==================================================
+          // KELUHAN
+          // ==================================================
+          const Text(
+            'Keluhan',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: 10),
+
+          TextField(
+            controller: _keluhanController,
+            maxLines: 6,
+            textInputAction: TextInputAction.newline,
+            decoration: InputDecoration(
+              hintText: 'Tuliskan keluhan kesehatan Anda...',
+              alignLabelWithHint: true,
+              prefixIcon: const Padding(
+                padding: EdgeInsets.only(bottom: 80),
+                child: Icon(Icons.edit_note),
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 25),
+
+          // ==================================================
+          // TOMBOL KIRIM
+          // ==================================================
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton.icon(
+              onPressed: _isLoadingKirim ? null : _kirimKonsultasi,
+              icon: _isLoadingKirim
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.send),
+              label: Text(
+                _isLoadingKirim ? 'Mengirim...' : 'Kirim Konsultasi',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 15),
+        ],
+      ),
     );
   }
 }
