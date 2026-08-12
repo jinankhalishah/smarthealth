@@ -27,7 +27,7 @@ class SupabaseService {
           .from('profiles')
           .select('id, nama, no_telp, alamat')
           .eq('id', user.id)
-          .maybeSingle();
+          .maybeSingle(); 
 
       if (response == null) {
         throw Exception('Data profile tidak ditemukan');

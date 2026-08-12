@@ -17,7 +17,7 @@ class DetailDokterScreen extends StatefulWidget {
 
 class _DetailDokterScreenState extends State<DetailDokterScreen> {
   // ============================================================
-  // MEMBUAT URL FOTO DOKTER
+  //  URL FOTO 
   // ============================================================
 
   String? _getFotoUrl(dynamic foto) {
@@ -36,7 +36,7 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
   }
 
   // ============================================================
-  //  LINK QR DOKTER 
+  //  LINK QR 
   // ============================================================
 
   String _getQrLink(Map<String, dynamic> dokter) {
@@ -227,7 +227,7 @@ class _DetailDokterScreenState extends State<DetailDokterScreen> {
   }
 
   // ============================================================
-  // MENAMPILKAN SNACKBAR
+  //  SNACKBAR
   // ============================================================
 
   void _showSnackBar(BuildContext context, String message) {

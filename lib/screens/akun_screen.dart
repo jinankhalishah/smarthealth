@@ -23,9 +23,8 @@ class _AkunScreenState extends State<AkunScreen> {
     _loadProfile();
   }
 
-  // ============================================================
+
   // MENGAMBIL DATA PROFILE
-  // ============================================================
 
   Future<void> _loadProfile() async {
     try {
@@ -70,9 +69,7 @@ class _AkunScreenState extends State<AkunScreen> {
     }
   }
 
-  // ============================================================
   // LOGOUT
-  // ============================================================
 
   Future<void> _logout() async {
     final konfirmasi = await showDialog<bool>(
@@ -136,9 +133,8 @@ class _AkunScreenState extends State<AkunScreen> {
     );
   }
 
-  // ============================================================
+
   // EDIT PROFIL
-  // ============================================================
 
   Future<void> _editProfile() async {
     final hasil = await Navigator.push(
@@ -155,9 +151,7 @@ class _AkunScreenState extends State<AkunScreen> {
     }
   }
 
-  // ============================================================
   // UI
-  // ============================================================
 
   @override
   Widget build(BuildContext context) {
@@ -181,9 +175,7 @@ class _AkunScreenState extends State<AkunScreen> {
                 child: Column(
                   children: [
 
-                    // ==================================================
                     // FOTO / ICON PROFILE
-                    // ==================================================
 
                     CircleAvatar(
                       radius: 50,
@@ -197,10 +189,7 @@ class _AkunScreenState extends State<AkunScreen> {
 
                     const SizedBox(height: 15),
 
-                    // ==================================================
                     // NAMA
-                    // ==================================================
-
                     Text(
                       _profile?['nama'] ?? '-',
                       style: const TextStyle(
@@ -211,10 +200,7 @@ class _AkunScreenState extends State<AkunScreen> {
 
                     const SizedBox(height: 5),
 
-                    // ==================================================
                     // EMAIL
-                    // ==================================================
-
                     Text(
                       user?.email ?? '-',
                       style: const TextStyle(
@@ -225,10 +211,7 @@ class _AkunScreenState extends State<AkunScreen> {
 
                     const SizedBox(height: 30),
 
-                    // ==================================================
                     // DATA PROFIL
-                    // ==================================================
-
                     _ProfileItem(
                       icon: Icons.person_outline,
                       title: 'Nama Lengkap',
@@ -261,10 +244,7 @@ class _AkunScreenState extends State<AkunScreen> {
 
                     const SizedBox(height: 30),
 
-                    // ==================================================
                     // EDIT PROFIL
-                    // ==================================================
-
                     SizedBox(
                       width: double.infinity,
                       height: 50,
@@ -282,10 +262,7 @@ class _AkunScreenState extends State<AkunScreen> {
 
                     const SizedBox(height: 12),
 
-                    // ==================================================
                     // LOGOUT
-                    // ==================================================
-
                     SizedBox(
                       width: double.infinity,
                       height: 50,
@@ -312,10 +289,7 @@ class _AkunScreenState extends State<AkunScreen> {
   }
 }
 
-// ==================================================================
 // WIDGET DATA PROFILE
-// ==================================================================
-
 class _ProfileItem extends StatelessWidget {
   final IconData icon;
   final String title;
